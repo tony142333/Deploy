@@ -1,0 +1,56 @@
+name: CI Checks
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  # Backend Checks
+  backend-lint-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install Backend Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f App/backend/requirements.txt ]; then pip install -r App/backend/requirements.txt; fi
+          pip install flake8 pytest
+
+      - name: Lint with flake8
+        run: |
+          # Stop the build if there are Python syntax errors or undefined names
+          flake8 App/backend --count --select=E9,F63,F7,F82 --show-source --statistics
+
+      - name: Run Backend Tests
+        run: |
+          # Only runs if you have tests folder/files
+          pytest App/backend
+
+  # Frontend Checks
+  frontend-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install Frontend Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f App/frontend/requirements.txt ]; then pip install -r App/frontend/requirements.txt; fi
+          pip install flake8
+
+      - name: Lint Frontend
+        run: |
+          flake8 App/frontend --count --select=E9,F63,F7,F82 --show-source --statistics
